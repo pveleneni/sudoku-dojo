@@ -1,0 +1,15 @@
+# Archives
+*.zip
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Logs and dependencies
+*.log
+node_modules/
