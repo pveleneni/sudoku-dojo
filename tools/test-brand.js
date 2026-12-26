@@ -1,0 +1,26 @@
+const { JSDOM, VirtualConsole } = require('jsdom');
+const fs = require('fs');
+const dir = require('path').join(__dirname, '..') + '/';
+const vc = new VirtualConsole(); const errs = [];
+vc.on('jsdomError', e => { const m = (e.stack || e.message); if (!/getContext/.test(m)) errs.push(m.slice(0, 600)); });
+let html = fs.readFileSync(dir + 'index.html', 'utf8').replace(/<link[^>]*fonts[^>]*>/g, '');
+for (const f of ['engine.js', 'scan.js', 'data.js', 'app.js']) html = html.replace(`<script src="${f}"></script>`, () => `<script>${fs.readFileSync(dir + f, 'utf8')}</script>`);
+const W = +(process.argv[2] || 1280);
+const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://x.test/#dojo', virtualConsole: vc, pretendToBeVisual: true, beforeParse(w) { let clip = ''; Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: t => { clip = t; return Promise.resolve(); }, readText: () => Promise.resolve(clip) } }); w.__clip = () => clip; } });
+const w = dom.window, d = w.document; w.scrollTo = () => {};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tap = i => d.querySelectorAll('.cell')[i].dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true }));
+const pad = n => d.querySelector('#pad-' + n).click();
+const tool = id => { const b = d.querySelector('#tool-' + id); if (!b) throw new Error('no tool ' + id + ' have ' + [...d.querySelectorAll('#tools button')].map(b => b.id)); b.click(); };
+const board = () => [...d.querySelectorAll('.cell')].map(c => /^\d$/.test(c.textContent) ? +c.textContent : 0);
+const M = () => d.querySelector('#msg').textContent.replace(/\s+/g, ' ');
+const S = () => JSON.parse(w.localStorage.getItem('sdojo.v1'));
+(async () => {
+  await sleep(200);
+  console.log('splash present early:', !!d.querySelector('#splash'), '| logo svg', !!d.querySelector('.brand .logo svg'), '| footer', !!d.querySelector('.foot svg'));
+  await sleep(1800);
+  console.log('splash gone:', !d.querySelector('#splash'));
+  console.log('icons:', [...d.querySelectorAll('link[rel*=icon],link[rel=manifest],link[rel=artifact-thumbnail],meta[name=theme-color]')].map(l => l.rel || l.name).join(','));
+  console.log('fav uri length', d.querySelector('link[type="image/svg+xml"]').href.length);
+  console.log('ERRORS', errs.length, errs.slice(0,2)); process.exit(0);
+})();

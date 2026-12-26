@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sudoku dojo</title>
-<meta name="claude:search" content="A sudoku training platform for becoming a much faster solver through deliberate practice. You play graded puzzles with a stuck routine, pair-mark notes, a note checker and staged technique hints; every stall is logged and a weekly report shows the patterns to drill. It has one-technique hunts, drills for 24 techniques, scanning sprints, focus sessions with breaks, step-by-step lessons, a 60-day plan, ranks and crests. Looks like a refined, dark pro tool: graphite surfaces, hairline borders, one signal-orange accent, Geist type and mono timers, with subtle streaks, toasts and sound; also known as a sudoku coach, solver gym or technique trainer.">
+<meta name="claude:search" content="A sudoku training platform for becoming a much faster solver through deliberate practice. You play graded puzzles with a stuck routine, pair-mark notes, a note checker and staged technique hints; every stall is logged and a weekly report shows the patterns to drill. It has one-technique hunts, drills for 24 techniques, scanning sprints, focus sessions with breaks, step-by-step lessons, a 60-day plan, ranks and crests. Looks like a refined, dark pro tool: graphite surfaces, hairline borders, one signal-orange accent, Geist type and mono timers, with subtle streaks, toasts and sound. Its logo is a dark rounded tile with a 3×3 grid whose last row and column sweep into one glowing orange cell; also known as a sudoku coach, solver gym or technique trainer.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='fg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='#1c1c20'/%3E%3Cstop offset='1' stop-color='#0c0c0e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(#fg)'/%3E%3Crect x='.5' y='.5' width='63' height='63' rx='14.5' fill='none' stroke='#fff' stroke-opacity='.1'/%3E%3Crect x='10.5' y='10.5' width='12' height='12' rx='3' fill='#2c2c33'/%3E%3Crect x='26' y='10.5' width='12' height='12' rx='3' fill='#2c2c33'/%3E%3Crect x='10.5' y='26' width='12' height='12' rx='3' fill='#2c2c33'/%3E%3Crect x='26' y='26' width='12' height='12' rx='3' fill='#2c2c33'/%3E%3Crect x='10.5' y='45.5' width='12' height='4' rx='2' fill='#633428'/%3E%3Crect x='26' y='43.5' width='12' height='8' rx='3' fill='#a34b31'/%3E%3Crect x='45.5' y='10.5' width='4' height='12' rx='2' fill='#633428'/%3E%3Crect x='43.5' y='26' width='8' height='12' rx='3' fill='#a34b31'/%3E%3Crect x='41.5' y='41.5' width='12' height='12' rx='3' fill='#ff6b3d'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-title" content="Sudoku dojo">
+<meta name="application-name" content="Sudoku dojo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -34,10 +42,29 @@ h1,h2,h3{line-height:1.15;margin:0;font-family:var(--sans);font-weight:600;lette
 /* header */
 header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.78);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;min-height:64px;padding-block:10px}
-.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
-.logo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--acc);color:#120803;font:600 15px/1 var(--mono);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 20px -6px rgba(255,107,61,.6)}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;color:inherit;text-decoration:none;border-radius:10px}
+.brand:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.logo{width:30px;height:30px;flex:none;display:block;filter:drop-shadow(0 6px 14px rgba(255,107,61,.22))}.logo svg{display:block;width:100%;height:100%}
+@media(hover:hover){.brand:hover .logo{filter:drop-shadow(0 6px 18px rgba(255,107,61,.4))}}
 .brand h1{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
-.brand h1 span{color:var(--mute);font-weight:500}
+.brand h1 span,.sword span,.fword span{color:var(--mute);font:500 .92em var(--mono);letter-spacing:-.01em}
+.splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--bg);pointer-events:none;transition:opacity .45s ease,visibility .45s}
+.splash.out{opacity:0;visibility:hidden}
+.splash-in{display:grid;justify-items:center;gap:16px}
+.smark{width:76px;height:76px;display:block}.smark svg{width:100%;height:100%;display:block;overflow:visible}
+.sword{margin:0;font:600 19px var(--sans);letter-spacing:-.02em;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+.smark .cn,.smark .cs,.smark .ct{animation:scell .5s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+.smark .ct{animation:spop .55s var(--ease) both;animation-delay:.42s;transform-origin:47.5px 47.5px;transform-box:view-box}
+.smark .cg{animation:sglow .8s ease both;animation-delay:.42s}
+.sword{animation:sword .5s var(--ease) both;animation-delay:.2s}
+@keyframes scell{from{opacity:0;transform:translateY(3px)}}@keyframes spop{0%{opacity:0;transform:scale(.4)}60%{transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes sglow{from{opacity:0}}@keyframes sword{from{opacity:0;transform:translateY(6px)}}}
+.foot{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 calc(28px + env(safe-area-inset-bottom))}
+.foot .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fmark{width:20px;height:20px;display:block;opacity:.9}.fmark svg{width:100%;height:100%;display:block}
+.fword{font:600 14px var(--sans);letter-spacing:-.02em}.fnote{margin-left:auto;color:var(--dim);font-size:13px}
+.omark{width:44px;height:44px;margin:0 auto 14px;filter:drop-shadow(0 8px 20px rgba(255,107,61,.3))}.omark svg{width:100%;height:100%;display:block}
 nav{display:flex;gap:2px}
 nav a{color:var(--mute);text-decoration:none;font:500 14px var(--sans);padding:0 13px;border-radius:9px;min-height:36px;display:flex;align-items:center;transition:color .2s,background-color .2s}
 nav a:hover{color:var(--ink)}
@@ -61,7 +88,7 @@ nav a[aria-current=page]{color:var(--ink);background:var(--surf2);box-shadow:0 0
 .xb.big{height:6px;border-radius:3px;max-width:520px;margin:16px 0}
 .emb{display:block}.emb svg{width:100%;height:100%;display:block}
 @media(max-width:760px){header .wrap{gap:10px 10px}nav{order:3;width:100%;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:3px}nav a{flex:1;justify-content:center;padding:0 4px;font-size:13.5px;min-height:34px}.rank-chip .rt{min-width:0}.rank-chip small,.rank-chip .xb{display:none}.streak{padding:0 9px}}
-@media(max-width:420px){.brand h1 span{display:none}}
+@media(max-width:420px){.brand h1 span{display:none}.fnote{margin-left:0;width:100%}}
 main.wrap{padding-top:clamp(24px,4vw,44px);padding-bottom:88px}
 .view[hidden]{display:none!important}
 /* train layout */
@@ -324,7 +351,7 @@ select{font:inherit;font-size:16px;min-height:42px;border-radius:10px;border:1px
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><div class="logo" aria-hidden="true">9</div><h1>Sudoku <span>dojo</span></h1></div>
+  <a class="brand" href="#dojo" aria-label="Sudoku dojo, home"><span class="logo"><svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c20"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient><filter id="hf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#hg)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".1"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d" opacity=".55" filter="url(#hf)"/><rect x="10.5" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="45.5" width="12" height="4" rx="2" fill="#633428"/><rect x="26" y="43.5" width="12" height="8" rx="3" fill="#a34b31"/><rect x="45.5" y="10.5" width="4" height="12" rx="2" fill="#633428"/><rect x="43.5" y="26" width="8" height="12" rx="3" fill="#a34b31"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d"/></svg></span><h1>Sudoku <span>dojo</span></h1></a>
   <nav aria-label="Sections"><a href="#dojo" id="nav-dojo">Train</a><a href="#journey" id="nav-journey">Journey</a><a href="#learn" id="nav-learn">Learn</a><a href="#progress" id="nav-progress">Record</a></nav>
   <div class="hstat">
     <button class="focus-chip" id="focus-chip" hidden></button>
@@ -353,7 +380,10 @@ select{font:inherit;font-size:16px;min-height:42px;border-radius:10px;border:1px
 <section class="view" id="v-learn" hidden></section>
 <section class="view" id="v-progress" hidden></section>
 </main>
+<footer class="foot"><div class="wrap"><span class="fmark"><svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c20"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#og)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".1"/><rect x="10.5" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="45.5" width="12" height="4" rx="2" fill="#633428"/><rect x="26" y="43.5" width="12" height="8" rx="3" fill="#a34b31"/><rect x="45.5" y="10.5" width="4" height="12" rx="2" fill="#633428"/><rect x="43.5" y="26" width="8" height="12" rx="3" fill="#a34b31"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d"/></svg></span><span class="fword">Sudoku <span>dojo</span></span><span class="fnote">Progress saves as you go.</span></div></footer>
 <div class="ovl" id="ovl" hidden></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="splash-in"><span class="smark"><svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c20"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient><filter id="sf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#sg)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".1"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d" opacity=".55" filter="url(#sf)" class="cg"/><rect x="10.5" y="10.5" width="12" height="12" rx="3" fill="#2c2c33" class="cn" style="--i:0"/><rect x="26" y="10.5" width="12" height="12" rx="3" fill="#2c2c33" class="cn" style="--i:1"/><rect x="10.5" y="26" width="12" height="12" rx="3" fill="#2c2c33" class="cn" style="--i:2"/><rect x="26" y="26" width="12" height="12" rx="3" fill="#2c2c33" class="cn" style="--i:3"/><rect x="10.5" y="45.5" width="12" height="4" rx="2" fill="#633428" class="cs" style="--i:4"/><rect x="26" y="43.5" width="12" height="8" rx="3" fill="#a34b31" class="cs" style="--i:5"/><rect x="45.5" y="10.5" width="4" height="12" rx="2" fill="#633428" class="cs" style="--i:6"/><rect x="43.5" y="26" width="8" height="12" rx="3" fill="#a34b31" class="cs" style="--i:7"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d" class="ct" style="--i:8"/></svg></span><p class="sword">Sudoku <span>dojo</span></p></div></div>
+
 <script src="engine.js"></script><script src="scan.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>

@@ -390,7 +390,7 @@ function playA(G) {
     const nextT = G.tier <= 5 ? G.tier : 3, blk = G.block;
     setTimeout(() => {
       if (brkOpen() || !ovl.hidden) return;
-      overlay(`<p class="kick">${esc(TIERN[G.tier] || 'Puzzle')} cleared</p><div class="stars">${[1, 2, 3].map(k => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k * 0.18}s"></i>`).join('')}</div><h2 class="bigt">${fmt(G.ms)}</h2>${isPb ? '<p class="pbtag">New personal best</p>' : ''}<div class="ostat"><div><b>${G.mist}</b><span>mistakes</span></div><div><b>${G.hints}</b><span>hints</span></div><div><b>\u00d7${G.best || 0}</b><span>best streak</span></div></div><p class="tip">${t ? (stars === 3 ? 'Elite pace. All three marks.' : stars === 2 ? `Under target. Elite is ${fmt(t[1] * 1000)}.` : `Target is ${fmt(t[0] * 1000)}. Beat it for the second mark.`) : 'Solved.'}</p><div class="acts"><button class="btn gold" id="ov-x">Next puzzle</button>${blk ? '<button class="btn" id="ov-t">Back to today</button>' : ''}</div>`, 'win');
+      overlay(`<div class="omark">${MARK('w')}</div><p class="kick">${esc(TIERN[G.tier] || 'Puzzle')} cleared</p><div class="stars">${[1, 2, 3].map(k => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k * 0.18}s"></i>`).join('')}</div><h2 class="bigt">${fmt(G.ms)}</h2>${isPb ? '<p class="pbtag">New personal best</p>' : ''}<div class="ostat"><div><b>${G.mist}</b><span>mistakes</span></div><div><b>${G.hints}</b><span>hints</span></div><div><b>\u00d7${G.best || 0}</b><span>best streak</span></div></div><p class="tip">${t ? (stars === 3 ? 'Elite pace. All three marks.' : stars === 2 ? `Under target. Elite is ${fmt(t[1] * 1000)}.` : `Target is ${fmt(t[0] * 1000)}. Beat it for the second mark.`) : 'Solved.'}</p><div class="acts"><button class="btn gold" id="ov-x">Next puzzle</button>${blk ? '<button class="btn" id="ov-t">Back to today</button>' : ''}</div>`, 'win');
       $('#ov-x').onclick = () => { closeOverlay(); startGame(nextT); };
       const ot = $('#ov-t'); if (ot) ot.onclick = () => { closeOverlay(); setTab('today'); };
     }, 450);
@@ -1119,6 +1119,7 @@ function study(tech, o = {}) {
 }
 
 /* ---------------- overlays, confetti ---------------- */
+const MARK = id => `<svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c20"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient><filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#${id}g)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".1"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d" opacity=".55" filter="url(#${id}f)"/><rect x="10.5" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="10.5" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="26" y="26" width="12" height="12" rx="3" fill="#2c2c33"/><rect x="10.5" y="45.5" width="12" height="4" rx="2" fill="#633428"/><rect x="26" y="43.5" width="12" height="8" rx="3" fill="#a34b31"/><rect x="45.5" y="10.5" width="4" height="12" rx="2" fill="#633428"/><rect x="43.5" y="26" width="8" height="12" rx="3" fill="#a34b31"/><rect x="41.5" y="41.5" width="12" height="12" rx="3" fill="#ff6b3d"/></svg>`;
 const ovl = $('#ovl');
 let brk = null;
 const brkOpen = () => !!brk;
@@ -1518,6 +1519,7 @@ window.addEventListener('hashchange', route);
 setInterval(() => { $('#streak').innerHTML = `<b>${streak()}</b>`; }, 5000);
 
 /* ---------------- boot ---------------- */
+{ const sp = $('#splash'); let seen = false; try { seen = sessionStorage.getItem('sdojo.splash') === '1'; sessionStorage.setItem('sdojo.splash', '1'); } catch (e) {} if (sp && seen) sp.remove(); else if (sp) { let rm = false; try { rm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {} setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, rm ? 120 : 850); } }
 for (const k of Object.keys(S.log)) dayLog(k);
 if (S.focus && S.focus.end && Date.now() - S.focus.end > 30 * 60000) S.focus = null;
 route(); refresh(); S.seen.rank = Math.max(S.seen.rank, rankOf(xpNow()).i); for (const c of crestsNow()) if (!S.seen.crests.includes(c)) S.seen.crests.push(c);
@@ -1528,6 +1530,9 @@ if (S.game && S.game.puzzle && !S.game.done) {
   const n = curDay(), p = dayPlan(n);
   const k = p.B.findIndex((b, j) => !isDone(n, j) && b.k === 'solve');
   startGame(k >= 0 ? p.B[k].tier : 2, k >= 0 ? { block: bkey(n, k) } : {});
-  msg(`Day ${n}: ${p.ph.name}`, `This board is today's ${TIERN[(k >= 0 ? p.B[k].tier : 2)]} solve. The full session is in the Today list: warm up with the sprints first if you like. The clock starts on your first move.`);
+  const fresh = !Object.keys(S.path).length && !Object.values(S.log).some(L => LOGF.some(f => (L[f] || []).length));
+  const nx = pathNext();
+  if (fresh) msg('Welcome to Sudoku dojo', `Two ways in. Your path teaches all ${PATH.length} techniques one at a time, starting with Full house, and saves every step you finish. Or solve this ${TIERN[(k >= 0 ? p.B[k].tier : 2)]} board now: the clock starts on your first move.`, [{ label: 'Start your path', c: 'p', fn: () => pathGo(nx) }, { label: 'See the 60-day plan', fn: () => { location.hash = '#journey'; } }]);
+  else msg(`Day ${n}: ${p.ph.name}`, `This board is today's ${TIERN[(k >= 0 ? p.B[k].tier : 2)]} solve. The full session is in the Today list: warm up with the sprints first if you like. The clock starts on your first move.`, nx ? [{ label: nx.s === 'l' ? `Next lesson: ${nx.t}` : `Path: ${stepLabel(nx)}`, fn: () => pathGo(nx) }] : []);
 }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "sudoku-dojo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A sudoku training platform: lessons, hunts, drills, timed sprints and a 60-day plan, built on a human-style technique engine.",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node tools/run-tests.js",
+    "build:data": "node tools/build-data.js 150000"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
